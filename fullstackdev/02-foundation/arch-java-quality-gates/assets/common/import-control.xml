@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE import-control PUBLIC
+        "-//Checkstyle//DTD ImportControl Configuration 1.4//EN"
+        "https://checkstyle.org/dtds/import_control_1_4.dtd">
+<!--
+  DDD 分层依赖铁律的源码层防线（checkstyle ImportControl）。
+  与 ArchUnit 的分工：本文件管 import 方向（写代码即报错，快速反馈）；
+  ArchUnit 管字节码权威裁决（命名/禁内部类/循环依赖/无 import 的引用）。
+  语义：规则按文档顺序首匹配——后置 allow 不能覆盖前面已命中的 disallow；例外把 allow 写在 disallow 之前，或用 regex 负向前瞻。
+-->
+<import-control pkg="com.example.ddd" strategyOnMismatch="allowed">
+
+    <!-- common 框架基类层：禁止依赖任何业务层 -->
+    <subpackage name="common">
+        <disallow pkg="com.example.ddd.model"/>
+        <disallow pkg="com.example.ddd.facade"/>
+        <disallow pkg="com.example.ddd.domain"/>
+        <disallow pkg="com.example.ddd.application"/>
+        <disallow pkg="com.example.ddd.infrastructure"/>
+        <disallow pkg="com.example.ddd.adapter"/>
+        <disallow pkg="com.example.ddd.bootstrap"/>
+    </subpackage>
+
+    <!-- model 共享概念层：只允许被依赖，不依赖任何业务层（含 common，与 CLAUDE-template 依赖表对齐） -->
+    <subpackage name="model">
+        <disallow pkg="com.example.ddd.common"/>
+        <disallow pkg="com.example.ddd.facade"/>
+        <disallow pkg="com.example.ddd.domain"/>
+        <disallow pkg="com.example.ddd.application"/>
+        <disallow pkg="com.example.ddd.infrastructure"/>
+        <disallow pkg="com.example.ddd.adapter"/>
+        <disallow pkg="com.example.ddd.bootstrap"/>
+    </subpackage>
+
+    <!-- facade 对外契约层：仅允许 common 框架基类 -->
+    <subpackage name="facade">
+        <disallow pkg="com.example.ddd.model"/>
+        <disallow pkg="com.example.ddd.domain"/>
+        <disallow pkg="com.example.ddd.application"/>
+        <disallow pkg="com.example.ddd.infrastructure"/>
+        <disallow pkg="com.example.ddd.adapter"/>
+        <disallow pkg="com.example.ddd.bootstrap"/>
+    </subpackage>
+
+    <!-- domain 领域层：黑名单制（strategyOnMismatch=allowed，非列举库放行）——
+         已禁外层模块与 MyBatis/Web/Redis/HTTP 客户端技术框架；白名单式收紧由 ArchUnit 权威裁决 -->
+    <subpackage name="domain">
+        <disallow pkg="com.example.ddd.facade"/>
+        <disallow pkg="com.example.ddd.application"/>
+        <disallow pkg="com.example.ddd.infrastructure"/>
+        <disallow pkg="com.example.ddd.adapter"/>
+        <disallow pkg="com.example.ddd.bootstrap"/>
+        <disallow pkg="org.apache.ibatis"/>
+        <disallow pkg="org.springframework.web"/>
+        <disallow pkg="org.springframework.data.redis"/>
+        <disallow pkg="org.apache.http"/>
+        <disallow pkg="okhttp3"/>
+    </subpackage>
+
+    <!-- application 编排层：禁止直连技术实现 -->
+    <subpackage name="application">
+        <disallow pkg="com.example.ddd.infrastructure"/>
+        <disallow pkg="com.example.ddd.adapter"/>
+        <disallow pkg="com.example.ddd.bootstrap"/>
+        <disallow pkg="org.apache.ibatis"/>
+    </subpackage>
+
+    <!-- infrastructure 技术实现层：ACL 依赖倒置（出站接口 *Gateway 在 domain/{biz}/gateway/，
+         实现 *GatewayImpl 在本层）后，本层只依赖 domain/model/common，application 全禁 -->
+    <subpackage name="infrastructure">
+        <disallow pkg="com.example.ddd.facade"/>
+        <disallow pkg="com.example.ddd.application"/>
+        <disallow pkg="com.example.ddd.adapter"/>
+        <disallow pkg="com.example.ddd.bootstrap"/>
+    </subpackage>
+
+    <!-- adapter 入站适配层：禁止触碰领域与技术实现 -->
+    <subpackage name="adapter">
+        <disallow pkg="com.example.ddd.domain"/>
+        <disallow pkg="com.example.ddd.infrastructure"/>
+        <disallow pkg="com.example.ddd.bootstrap"/>
+    </subpackage>
+
+    <!-- bootstrap 装配层：聚合全部模块，不限制 -->
+
+</import-control>

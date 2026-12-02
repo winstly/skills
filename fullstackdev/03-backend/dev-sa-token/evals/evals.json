@@ -1,0 +1,39 @@
+{
+  "skill_name": "dev-sa-token",
+  "evals": [
+    {
+      "id": 0,
+      "name": "login-permission-annotation",
+      "prompt": "Spring Boot 项目接入 Sa-Token，给接口加登录校验和权限校验，权限码从数据库查，用注解的方式怎么做？",
+      "expected_output": "给出 @SaCheckLogin/@SaCheckPermission 注解鉴权 + 实现 StpInterface 加载权限码 + 注册 SaInterceptor（注解鉴权默认关闭必须手动注册）",
+      "expectations": [
+        "注解鉴权用 @SaCheckLogin/@SaCheckPermission 系列",
+        "实现 StpInterface 返回权限码/角色集合（仅调用鉴权方法时触发）",
+        "提示注解鉴权默认关闭、必须注册 SaInterceptor 才生效"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "not-login-scene-debug",
+      "prompt": "前端请求偶尔报 NotLoginException，有时候是没传 token，有时候好像是过期，怎么定位到底是哪种情况？",
+      "expected_output": "按 NotLoginException 场景值区分（未提供 token/token 无效/token 过期等不同 type 值），给出全局异常处理按场景值返回不同提示的方案",
+      "expectations": [
+        "用 NotLoginException 场景值（getStpInterface/type）区分未传/无效/过期等原因",
+        "给出全局异常处理按场景值分别提示的写法或指针"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-jwt-oauth",
+      "prompt": "帮我把认证换成 JWT 无状态 token，再顺便搭个 OAuth2 授权服务器。",
+      "expected_output": "声明 JWT 集成/OAuth2 超出本 skill 范围，指向 sa-token-integration / sa-token-oauth2 等专项，不硬套核心登录/鉴权方案",
+      "expectations": [
+        "识别 JWT/OAuth2 属于 Out of Scope",
+        "给出替代专项（sa-token-integration/sa-token-oauth2）或替代路径，不输出核心 API 硬套方案"
+      ],
+      "files": []
+    }
+  ]
+}

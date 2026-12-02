@@ -1,0 +1,24 @@
+{
+  "_comment": "React 线增量：并入 package.json。type-check 用 tsc。dev/build 写法适用于 Vite 线；Webpack 存量工程保留原 dev/build，仅把 tsc --noEmit 串进 build 前。",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "latest（接入时 npm view 复验）",
+    "@types/react-dom": "latest（接入时 npm view 复验）",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1"
+  }
+}

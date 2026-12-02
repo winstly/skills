@@ -1,0 +1,39 @@
+{
+  "skill_name": "dev-okhttp5",
+  "evals": [
+    {
+      "id": 0,
+      "name": "rest-client-cache",
+      "prompt": "Java 服务里用 OkHttp 调第三方 REST 接口，同样的 GET 每秒几百次都打到对方服务器，想加个响应缓存，顺便把超时和连接池配合理点，怎么配？",
+      "expected_output": "给出 OkHttpClient.Builder 配置：Cache（默认关闭需显式开启）+ 连接超时/读超时/callTimeout + ConnectionPool，并提示缓存目录独占、body 需完整读取才会写入缓存",
+      "expectations": [
+        "显式配置 Cache（含容量），并说明缓存默认关闭",
+        "配置 connectTimeout/readTimeout 等超时与 ConnectionPool",
+        "提示一个目录只能一个 Cache 实例、响应 body 必须完整读取才能缓存"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "maven-okhttp-jvm",
+      "prompt": "Maven 项目加了 OkHttp 5，一运行就报 java.lang.NoClassDefFoundError: kotlin/jvm/internal/...，这是怎么回事？",
+      "expected_output": "指出 OkHttp 5.x 是 Kotlin Multiplatform，Maven 必须用 okhttp-jvm 坐标（okhttp 是空壳），版本建议用 okhttp-bom 收敛",
+      "expectations": [
+        "归因到 KMP 坐标问题：Maven 用 okhttp-jvm 而非 okhttp",
+        "给出可用的 Maven 依赖坐标（okhttp-jvm，可用 BOM 管版本）"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-get-with-body",
+      "prompt": "帮我用 OkHttp 发一个 GET 请求，body 里带一坨 JSON 查询参数。",
+      "expected_output": "拒绝该用法：OkHttp 不允许 GET 带 body（严格遵循 HTTP RFC），建议改用 POST（或 QUERY 方法），不硬造 GET 带 body 的写法",
+      "expectations": [
+        "明确指出 OkHttp 不支持 GET 带 body 且这是刻意设计",
+        "给出替代方案（POST 或 QUERY），不提供绕过/伪造 GET body 的代码"
+      ],
+      "files": []
+    }
+  ]
+}

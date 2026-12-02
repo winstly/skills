@@ -1,0 +1,22 @@
+{
+  "_comment": "Vue 线增量：并入 package.json。type-check 用 vue-tsc（tsc 不解析 SFC——假门禁清单 #9）。dev/build 写法适用于 Vite 线；Webpack 存量工程保留原 dev/build，仅把 vue-tsc --noEmit 串进 build 前。",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "vue": "^3.5.46",
+    "pinia": "^4.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "vue-tsc": "^3.3.14"
+  }
+}

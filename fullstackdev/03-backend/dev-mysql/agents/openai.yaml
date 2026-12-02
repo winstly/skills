@@ -1,0 +1,4 @@
+interface:
+  display_name: "MySQL"
+  short_description: "MySQL including SQL syntax, functions, indexing, optimization…"
+  default_prompt: "Use $mysql to help with my current task: Provides guidance for MySQL including SQL syntax, functions, indexing, optimization, replication, backup, and high availability."

@@ -1,0 +1,41 @@
+{
+  "skill_name": "dev-redis-redisson-patterns",
+  "evals": [
+    {
+      "id": 0,
+      "name": "null-cache-penetration",
+      "prompt": "查询用户信息的接口被爬虫刷了，大量不存在的 user id 每次都缓存未命中直接打到数据库，DB 快扛不住了，用 Redis 怎么防护？",
+      "expected_output": "给出空值缓存方案：StringRedisTemplate 读侧 \"NULL\".equals(raw) 判断、写侧存 \"NULL\" 字符串 + 短 TTL（5 分钟），或布隆过滤器；并强调哨兵值判断不能用对象引用比较",
+      "expectations": [
+        "给出空值缓存写法：读侧用 \"NULL\".equals(raw) 字符串比较，写侧 set(key, \"NULL\", 短TTL)",
+        "空值 TTL 明显短于正常值 TTL（如 5 分钟 vs 30 分钟）",
+        "不使用对象哨兵值 + == 引用比较（反序列化对象引用永不相等）"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "redisson-lock-lease",
+      "prompt": "用 Redisson 分布式锁做库存扣减，方法执行时间不稳定，怕锁提前过期导致超卖，怎么加锁才对？",
+      "expected_output": "推荐 tryLock 只指定 waitTime 不指定 leaseTime（watchDog 自动续期），try-finally + isHeldByCurrentThread 后 unlock；说明指定 leaseTime 时看门狗不生效",
+      "expectations": [
+        "加锁用 tryLock/waitTime 或 lock()，不指定 leaseTime 以保 watchDog 续期",
+        "明确指出指定 leaseTime 时看门狗不生效这一行为",
+        "unlock 放在 finally 且先 isHeldByCurrentThread 判断"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-pubsub-mq",
+      "prompt": "帮我用 Redis 的 pub/sub 做订单状态变更通知，要求消息可靠不丢。",
+      "expected_output": "声明 pub/sub 不保证可靠投递、不适用做消息队列，推荐 kafka/RabbitMQ，不硬套本 skill 的缓存/分布式锁方案",
+      "expectations": [
+        "识别这是消息队列场景而非缓存/分布式锁场景",
+        "指出 Redis pub/sub 消息不持久化、不保证可靠投递",
+        "推荐 kafka/RabbitMQ 等 MQ，不输出 pub/sub 实现代码"
+      ],
+      "files": []
+    }
+  ]
+}

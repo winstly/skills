@@ -1,0 +1,10 @@
+# 缺此文件 Prettier 会扫 dist/coverage/lockfile——verify 永远红或 diff 噪音海（假门禁清单 #16）
+dist/
+coverage/
+playwright-report/
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+*.min.js
+*.min.css

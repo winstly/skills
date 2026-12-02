@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="ddd-template-gate"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>DDD 模板工程 PMD 门禁：通用最佳实践 + 阿里巴巴 Java 编码规范（p3c 全量规则集）</description>
+
+    <!-- 通用最佳实践 -->
+    <rule ref="category/java/bestpractices.xml">
+        <exclude name="GuardLogStatement"/>
+        <exclude name="ForLoopCanBeForeach"/>
+    </rule>
+    <rule ref="category/java/errorprone.xml"/>
+    <!-- "异常转 ResultDO 用 catch RuntimeException"的机器执行者（design 类目单规则引入，勿整类） -->
+    <rule ref="category/java/design.xml/AvoidCatchingGenericException"/>
+
+    <!-- 禁用三目表达式（编码规约）：checkstyle 主线无三目检查，用 PMD XPath 自定义规则承载。
+         ConditionalExpression 是 PMD Java AST 的三目节点（PMD 6/7 同名）；
+         阴性探针：int x = flag ? 1 : 2; → BUILD FAILURE。自定义规则无官方背书，接入时探针必跑 -->
+    <rule name="NoTernaryExpression" language="java"
+          class="net.sourceforge.pmd.lang.rule.XPathRule"
+          message="禁用三目表达式：改用 if/else 配合卫语句">
+        <description>三目表达式（尤其嵌套）可读性差，统一禁用</description>
+        <priority>2</priority>
+        <properties>
+            <property name="xpath">
+                <value>//ConditionalExpression</value>
+            </property>
+        </properties>
+    </rule>
+
+    <!-- 阿里巴巴 Java 编码规范（p3c-pmd 全量 10 个规则集） -->
+    <!-- 注释规约 -->
+    <rule ref="rulesets/java/ali-comment.xml"/>
+    <!-- 并发规约 -->
+    <rule ref="rulesets/java/ali-concurrent.xml"/>
+    <!-- 常量规约 -->
+    <rule ref="rulesets/java/ali-constant.xml"/>
+    <!-- 异常规约 -->
+    <rule ref="rulesets/java/ali-exception.xml"/>
+    <!-- 流程控制规约 -->
+    <rule ref="rulesets/java/ali-flowcontrol.xml"/>
+    <!-- 命名规约 -->
+    <rule ref="rulesets/java/ali-naming.xml"/>
+    <!-- OOP 规约 -->
+    <rule ref="rulesets/java/ali-oop.xml"/>
+    <!-- ORM 规约 -->
+    <rule ref="rulesets/java/ali-orm.xml"/>
+    <!-- 其他规约 -->
+    <rule ref="rulesets/java/ali-other.xml"/>
+    <!-- 集合规约 -->
+    <rule ref="rulesets/java/ali-set.xml"/>
+
+    <!-- 圈复杂度/嵌套深度门禁由 checkstyle 承担（阈值见 config/checkstyle/checkstyle.xml，
+         此处不复述数值避免双源口径漂移） -->
+</ruleset>

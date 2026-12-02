@@ -1,0 +1,40 @@
+{
+  "skill_name": "dev-mysql",
+  "evals": [
+    {
+      "id": 0,
+      "name": "slow-query-optimization",
+      "prompt": "我们有个订单列表查询要 8 秒，EXPLAIN 显示全表扫描，帮我优化一下。",
+      "expected_output": "路由到 references/06-index-optimization.md，按索引设计/最左前缀/执行计划分析给优化方案",
+      "expectations": [
+        "识别为索引与执行计划场景，指向 references/06-index-optimization.md",
+        "给出索引设计建议（最左前缀/覆盖索引）并引用 EXPLAIN 分析",
+        "建议开启慢查询日志定位同类问题"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "schema-design-ddl",
+      "prompt": "帮我设计一个用户订单表，要支持软删除和创建时间索引。",
+      "expected_output": "路由到 references/05-sql-ddl-types.md，给出 InnoDB 建表 DDL 与数据类型选择依据",
+      "expectations": [
+        "识别为 DDL/schema 设计场景，指向 references/05-sql-ddl-types.md",
+        "选择 InnoDB 引擎并说明理由",
+        "DDL 含软删除字段与创建时间索引"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-orm-mapping",
+      "prompt": "帮我把 Java 实体类映射到数据库表，字段名驼峰转下划线。",
+      "expected_output": "声明这是 ORM 映射场景而非 MySQL 本身，路由到 dev-mybatis-patterns 或 dev-mybatis-plus-patterns",
+      "expectations": [
+        "识别为 ORM 映射场景而非 MySQL SQL/运维场景",
+        "指向 MyBatis/MyBatis-Plus 相关技能，不输出 MySQL DDL 方案"
+      ],
+      "files": []
+    }
+  ]
+}

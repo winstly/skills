@@ -1,0 +1,16 @@
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Runtime
+node_modules/
+__pycache__/
+*.log
+*.tmp

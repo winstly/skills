@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- 包根 com.example.ddd 为占位符硬编码——换包根时**需同步** import-control.xml 的 pkg、
+         ArchitectureTest 包路径等（清单见本工程 CLAUDE.md『换包根时五处同步』），漏换则排除静默失效 -->
+    <!-- DTO/PO/领域对象的 getter/setter 直接暴露字段是模板约定（Assembler/Converter 负责转换），
+         集合型 getter 已在聚合根内用 unmodifiable 包装，此处屏蔽误报 -->
+    <Match>
+        <Class name="~com\.example\.ddd\..*"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- 测试代码不做 SpotBugs 扫描（本 Match 无 Bug pattern 过滤 = 全模式排除；开启 includeTests 时留意普通缺陷也一并静默） -->
+    <Match>
+        <Package name="~com\.example\.ddd\.(it|arch)(\..*)?"/>
+    </Match>
+    <!-- 值对象/聚合根构造即校验是 fail-fast 领域建模约定（聚合根写方法=校验+改状态），
+         Finalizer attack 对无 finalize 的不可变对象不适用；范围含 *Value/*Aggregate/*Entity（实测聚合根与实体构造校验同样命中 CT_CONSTRUCTOR_THROW；注意该 pattern 仅 spotbugs 4.8.0+ 存在，4.7.x 下本排除惰性） -->
+    <Match>
+        <Class name="~com\.example\.ddd\.domain\..*(Value|Aggregate|Entity)"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+    <!-- SPRING_ENDPOINT 是 find-sec-bugs（1.12/1.14 均有）的信息性提示（标记端点存在），
+         Controller 存在于 adapter.controller 是架构设计本身，非缺陷 -->
+    <Match>
+        <Class name="~com\.example\.ddd\.adapter\..*Controller"/>
+        <Bug pattern="SPRING_ENDPOINT"/>
+    </Match>
+</FindBugsFilter>

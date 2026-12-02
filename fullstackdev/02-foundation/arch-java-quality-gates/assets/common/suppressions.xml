@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- OWASP dependency-check 抑制文件。
+     每条抑制必须写明理由与复查期限，防止 suppression 腐化（官网最佳实践）。
+     命名空间用 1.4：parser 白名单 1.1–1.4（13.0.0 实测）；公网 XSD 地址仅挂到 1.3，
+     浏览器见 404 不代表配置错。 -->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
+    <!-- 示例（按需启用）：
+    <suppress until="2026-12-31">
+        <notes><![CDATA[理由：该 CVE 影响的是未被本工程使用的传递依赖功能，官方修复版本待发布，复查期限 2026-12-31]]></notes>
+        <cve>CVE-0000-0000</cve>
+    </suppress>
+    -->
+</suppressions>

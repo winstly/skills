@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- JDK 8 工程质量门禁片段（2026-12-01 实测基线：mvn clean verify 全绿 + 全门禁阴性测试验证）。
+     用法：新建工程并入父 pom；迁移工程按需摘取。版本会漂移——接入前用交付方随附的版本复验脚本复验。
+     本片段显式声明 surefire/failsafe 并带 jacoco argLine 注入链，门禁插件行为对是否使用 Spring Boot 父 POM 不敏感；编译参数已用 maven.compiler.source/target 自担（勿依赖 java.version 属性——非 Boot 下它是死配置；JDK8 线勿用 release（该参数 JDK9+ 才有））。
+     框架配套：Spring Boot 2.7.x（3.x 需要 JDK17）；JUnit5 可用。 -->
+<snippet xmlns="http://maven.apache.org/POM/4.0.0">
+
+    <properties>
+        <java.version>1.8</java.version>
+        <!-- 非 Boot 载体下 java.version 是死配置——必须显式 source/target。JDK8 线不能用 release 参数（该参数 JDK9+ 才有，javac 8 实测报无效标记）。若显式 pin maven-compiler-plugin：3.13.x 在 JDK8 有坏区，3.11.0/3.16.0 实测可用 -->
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <!-- checkstyle 9.3 = 最后支持 Java 8 运行时的版本（实测 major 52）；
+             本模板的 checkstyle.xml 在 9.3/10.x/12.x/14.x 属性名实测兼容（accessModifiers/file 均存在） -->
+        <checkstyle.version>9.3</checkstyle.version>
+        <!-- findsecbugs pin 1.12.0 = Java8 发布期最后版本。1.14.0 字节码实测 major 52 本可跑 JDK8，
+             但与 spotbugs 4.7.3 的 detector API 兼容性未验证，保守取 1.12.0（阴性探针实测探测器可加载） -->
+        <findsecbugs.version>1.12.0</findsecbugs.version>
+        <p3c.pmd.version>2.1.1</p3c.pmd.version>
+        <!-- archunit 1.5.1 实测 major 52 + JDK8 构建实测通过（2026-12-01） -->
+        <archunit.version>1.5.1</archunit.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
+        <config.dir>${maven.multiModuleProjectDirectory}/config</config.dir><!-- -pl 下指向根目录，单模块调试用 -am -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- jacoco 探针注入链的空值兜底：没有它们时 @{argLine}/@{jacoco.it.argLine} 晚绑定会报错 -->
+        <argLine></argLine>
+        <jacoco.it.argLine></jacoco.it.argLine>
+    </properties>
+
+    <build>
+        <!-- 本线未启用 requirePluginVersions 也未 pin 全套生命周期插件：JDK8 线的 pin 值必须
+             逐个复验字节码（JDK8 运行时上限低，新版插件可能要求更高 JDK），不能沿用 JDK17/21 线的值。
+             需要启用时：先对 clean/resources/compiler/jar/install/deploy/site 逐个跑 probe_bytecode.sh
+             确认可跑 JDK8，pin 进 pluginManagement，再加 <requirePluginVersions/>（requirePluginVersions 会抓未 pin 的生命周期插件） -->
+        <plugins>
+            <!-- 1 enforcer：多模块收敛 + 依赖禁令 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <version>3.7.0</version>
+                <executions>
+                    <execution>
+                        <id>enforce-rules</id>
+                        <phase>validate</phase>
+                        <goals><goal>enforce</goal></goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion><version>[1.8,9)</version></requireJavaVersion>
+                                <requireMavenVersion><version>[3.6.3,)</version></requireMavenVersion>
+                                <bannedDependencies>
+                                    <excludes><exclude>com.alibaba:fastjson</exclude></excludes>
+                                </bannedDependencies>
+                                <reactorModuleConvergence/>
+                                <dependencyConvergence/>
+                                <banDuplicatePomDependencyVersions/>
+                                <requireUpperBoundDeps><level>WARN</level></requireUpperBoundDeps>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 3 checkstyle + 分层 ImportControl + 卫语句/圈复杂度 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <configuration>
+                    <configLocation>${config.dir}/checkstyle/checkstyle.xml</configLocation>
+                    <propertyExpansion>config.dir=${config.dir}</propertyExpansion>
+                    <consoleOutput>true</consoleOutput>
+                    <failOnViolation>true</failOnViolation>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>${checkstyle.version}</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <id>checkstyle-check</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 2 p3c + 4 pmd：p3c-pmd 实测 major 52，JDK8 可用；pmd 插件锁 3.21.2（PMD6 线，
+                 3.22.0 起内置 PMD7 与 p3c-pmd 互斥）。JDK8 字节码 major 52 在 asm 9.4 能力内，无需 asm 覆盖 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>3.21.2</version>
+                <configuration>
+                    <rulesets><ruleset>${config.dir}/pmd/ruleset.xml</ruleset></rulesets>
+                    <printFailingErrors>true</printFailingErrors>
+                    <failOnViolation>true</failOnViolation>
+                    <analysisCache>true</analysisCache>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.alibaba.p3c</groupId>
+                        <artifactId>p3c-pmd</artifactId>
+                        <version>${p3c.pmd.version}</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <id>pmd-check</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 5 spotbugs + 6 find-sec-bugs：官网 check 示例基线 Max/Low。
+                 spotbugs 4.9+ 需 JDK11（4.8.x 实测仍 major52 可跑 JDK8），JDK8 线保守锁 4.7.3.x 末代 -->
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <version>4.7.3.6</version>
+                <configuration>
+                    <effort>Max</effort>
+                    <threshold>Low</threshold>
+                    <failOnError>true</failOnError>
+                    <maxAllowedViolations>0</maxAllowedViolations>
+                    <xmlOutput>true</xmlOutput>
+                    <excludeFilterFile>${config.dir}/spotbugs/excludes.xml</excludeFilterFile>
+                    <plugins>
+                        <!-- find-sec-bugs 必须 PluginArtifact 形式加载（4.7.x 挂 <dependencies> 探测器不加载）；接入后必须 MD5 安全阴性探针命中 WEAK_MESSAGE_DIGEST_MD5 -->
+                        <plugin>
+                            <groupId>com.h3xstream.findsecbugs</groupId>
+                            <artifactId>findsecbugs-plugin</artifactId>
+                            <version>${findsecbugs.version}</version>
+                        </plugin>
+                    </plugins>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotbugs-check</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 10 jacoco：check 阈值布防 + IT 覆盖注入链 + 测试集中模块配 report-aggregate。
+                 jacoco 插件实测 major 52，0.8.16 全 JDK 线通用 -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <id>jacoco-prepare-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <!-- IT 覆盖三件套之一：为 failsafe 的测试 JVM 注入探针（属性 jacoco.it.argLine）。
+                         缺三件套 IT 覆盖会静默丢失（实测）。另两件：failsafe argLine=@{jacoco.it.argLine}
+                         （下方已配）+ 测试模块 report-aggregate（execution：id=jacoco-report-aggregate，phase=verify，goal=report-aggregate，放在测试集中模块 pom） -->
+                    <execution>
+                        <id>jacoco-prepare-agent-integration</id>
+                        <goals><goal>prepare-agent-integration</goal></goals>
+                        <configuration>
+                            <!-- 必须显式写 propertyName：两 agent goal 默认属性同为 argLine，不写则 @{jacoco.it.argLine} 落空、IT 覆盖静默丢失 -->
+                            <propertyName>jacoco.it.argLine</propertyName>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>jacoco-report</id>
+                        <phase>verify</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-check</id>
+                        <phase>verify</phase>
+                        <goals><goal>check</goal></goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.30</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 8 surefire：显式声明 + 版本 pin + argLine 注入链。
+                 Boot 经 BOM 托管 surefire/failsafe 版本、只给 failsafe 加 execution——两插件均显式声明+pin 最稳 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <!-- jacoco prepare-agent 经 argLine 属性注入探针；@{argLine} 晚绑定 + 空属性兜底。
+                         缺这条注入链 = 覆盖率门禁是假的（agent 不进测试 JVM，check 优雅跳过） -->
+                    <argLine>@{argLine}</argLine>
+                </configuration>
+            </plugin>
+
+            <!-- 9 failsafe：显式声明 + 版本 pin + IT 覆盖注入链 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${maven-failsafe-plugin.version}</version>
+                <configuration>
+                    <argLine>@{jacoco.it.argLine}</argLine>
+                </configuration>
+                <!-- execution 形态二选一（可观测判据：mvn help:effective-pom 里有无 failsafe:integration-test execution）：
+                     · Spring Boot 父 POM 工程（本线载体 2.7.x）：保持注释——Boot 已托管 integration-test+verify，再声明 = IT 跑两遍
+                     · 非 Boot 工程：取消注释——不声明 = IT 根本不跑（反方向假门禁）
+                <executions>
+                    <execution>
+                        <id>failsafe-integration-test</id>
+                        <goals><goal>integration-test</goal><goal>verify</goal></goals>
+                    </execution>
+                </executions>
+                -->
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!-- 11 owasp：密钥用环境变量（不进命令行）；GHSA-qqhq-8r2c-c3f5：nvdApiKey 会被 mvn -X 调试日志明文打印（环境变量形式也泄）——用修复版且勿带 -X 交日志。CVSS>=8 卡构建，aggregate 只跑一次 -->
+        <profile>
+            <id>security-scan</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.owasp</groupId>
+                        <artifactId>dependency-check-maven</artifactId>
+                        <version>9.2.0</version>
+                        <inherited>false</inherited>
+                        <configuration>
+                            <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                            <failBuildOnCVSS>8</failBuildOnCVSS>
+                            <suppressionFiles>
+                                <suppressionFile>${config.dir}/owasp/suppressions.xml</suppressionFile>
+                            </suppressionFiles>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals><goal>aggregate</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</snippet>
+
+<!-- 12 pitest：1.30.x 线字节码 major 55 需 JDK11+，JDK8 线用 1.9.x（实测 1.9.11=major 52）。
+     手动命令必须带版本：mvn test-compile org.pitest:pitest-maven:1.9.11:mutationCoverage
+     （不带版本会解析到 1.30.x 直接 UnsupportedClassVersionError）。
+     junit5 插件挂 pitest-maven 的插件 dependencies（不能放项目 classpath）；
+     注意 pitest-junit5-plugin 新版要求 pitest>=1.19.4，与 1.9.x 不兼容——
+     配老版 junit5 插件 1.1.2（1.0.x/1.1.x 构建目标 pitest 1.9.0，pom 实证）；junit-jupiter 用 5.10.x（5.14.x 实测 Minion 崩，5.10.5 实测可用）。
+     ⚠️ 1.9.x 无 crossModule 参数（配了被静默忽略）；纯测试模块被 NonEmptyProjectCheck 跳过=假绿——放有 main+test 的模块（如 domain）跑，变异数>0 才算数。targetClasses 用 com.example.ddd.domain.*（换包根同步点——清单见本工程 CLAUDE.md『换包根时五处同步』）；
+     必须根目录全反应堆触发（-pl 变异不到）；禁 withHistory。 -->
