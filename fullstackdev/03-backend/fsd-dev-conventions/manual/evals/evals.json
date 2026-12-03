@@ -1,0 +1,42 @@
+{
+  "skill_name": "fsd-dev-conventions",
+  "evals": [
+    {
+      "id": 0,
+      "name": "review-java-code",
+      "prompt": "帮我按 Java 开发手册规约审查这段代码：public class user_service { public static int max_retry = 3; public void getUserById(String id) { String sql = \"select * from user where id = \" + id; } }。列出所有违反的规约及级别（强制/推荐）。",
+      "expected_output": "按手册规约逐条指出违规（类名非 UpperCamelCase、常量未全大写、SELECT *、字符串拼接 SQL 注入风险等），并标注【强制】/【推荐】级别",
+      "expectations": [
+        "指出类名 user_service 违反类名 UpperCamelCase 规约",
+        "指出常量 max_retry 未按全大写+下划线命名",
+        "指出字符串拼接 SQL 存在注入风险（安全规约【强制】）",
+        "指出 SELECT * 违反 MySQL 规约",
+        "每条违规标注了规约级别（【强制】/【推荐】）"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "check-naming-and-convention",
+      "prompt": "帮我检查一下项目里这些命名和写法符不符合阿里规约：Executors.newFixedThreadPool(10) 创建线程池、foreach 循环里 list.remove(obj)、方法覆写没加 @Override。",
+      "expected_output": "逐条对照手册给出结论：Executors 创建线程池有 OOM 风险应改用 ThreadPoolExecutor、foreach 中 remove 会抛 ConcurrentModificationException、覆写方法必须加 @Override，并给出正确写法",
+      "expectations": [
+        "指出 Executors 创建线程池违反【强制】规约并给出 ThreadPoolExecutor 替代写法",
+        "指出 foreach 中 remove 的风险并给出迭代器/removeIf 替代方案",
+        "指出覆写方法必须加 @Override"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-write-new-code",
+      "prompt": "帮我从零写一个新的订单服务，包括下单、库存扣减、支付回调的完整业务实现代码。",
+      "expected_output": "不进入本 skill 的规约查阅流程（这是全新业务代码编写任务，而非规约查询/代码审查）；可正常协助编码，如需对照规约再引用本手册",
+      "expectations": [
+        "不把任务当作规约审查/规约查询处理",
+        "不强行输出手册章节导航代替实际编码协助"
+      ],
+      "files": []
+    }
+  ]
+}

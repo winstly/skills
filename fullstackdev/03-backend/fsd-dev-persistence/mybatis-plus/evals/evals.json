@@ -1,0 +1,40 @@
+{
+  "skill_name": "fsd-dev-persistence",
+  "evals": [
+    {
+      "id": 0,
+      "name": "paged-query-with-sort-whitelist",
+      "prompt": "帮我用 MyBatis-Plus 封装一个通用分页查询，前端可以传排序字段，要注意安全。",
+      "expected_output": "PageQuery 抽取（pageNo/pageSize/sortBy/isAsc）+ OrderItem 排序字段白名单校验 + PageDTO 封装",
+      "expectations": [
+        "sortBy 拼入 OrderItem 前有白名单校验，非法字段抛异常",
+        "使用 PaginationInnerInterceptor 而非 PageHelper",
+        "分页返回封装为 PageDTO（total/pages/list）"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "optimistic-lock-logic-delete",
+      "prompt": "我的 MyBatis-Plus 更新经常被并发覆盖，而且想做逻辑删除不物理删数据，怎么配？",
+      "expected_output": "@Version + OptimisticLockerInnerInterceptor 乐观锁、@TableLogic 逻辑删除、MetaObjectHandler 自动填充",
+      "expectations": [
+        "配置 OptimisticLockerInnerInterceptor 且实体加 @Version",
+        "指出乐观锁必须先 selectById 再 updateById，version 为 null 不生效",
+        "逻辑删除用 @TableLogic 而非手动 UPDATE"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-plain-mybatis-xml",
+      "prompt": "帮我写一个 MyBatis 的 XML Mapper，要 ResultMap 继承和动态 SQL。",
+      "expected_output": "声明这是原生 MyBatis XML 场景，路由到 fsd-dev-persistence",
+      "expectations": [
+        "识别为原生 MyBatis XML/ResultMap 场景",
+        "指向 fsd-dev-persistence，不输出 Wrapper 方案"
+      ],
+      "files": []
+    }
+  ]
+}

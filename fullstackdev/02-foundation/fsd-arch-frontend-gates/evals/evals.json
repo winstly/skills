@@ -1,0 +1,106 @@
+{
+  "skill_name": "fsd-arch-frontend-gates",
+  "evals": [
+    {
+      "id": 0,
+      "name": "new-vue3-vite",
+      "prompt": "在指定空目录（自行创建）从零搭建一个 Vue3 + TypeScript + Vite 的图书借阅前端工程骨架。要求：质量门禁按当前官方最佳实践配齐（至少含 ESLint flat config/Prettier/Stylelint/EditorConfig/类型检查/分层依赖守护/覆盖率门禁/提交钩子/版本收敛），有一个示例页面跑通列表+表单+store+service 链路，npm run verify 必须全绿，并写好给后续 AI 和开发者看的工程规范文档。",
+      "expected_output": "分层骨架 + 12 门禁配置 + depcruise 守护 + CLAUDE.md/README + verify 全绿证据",
+      "expectations": [
+        "npm run verify 全绿（贴输出）",
+        "门禁配置文件全部落位且 eslint --print-config 实证生效",
+        "存在 dependency-cruiser 分层守护且阴性探针咬人（components 引 services 被拦）",
+        "每个默认门禁有阴性测试证据（故意违规→失败→报错含规则名→清除复绿）",
+        "coverage thresholds 生效（抬阈值探针咬人）",
+        ".git/hooks/pre-commit 真实存在且带违规文件 commit 被拦截实测",
+        "CLAUDE.md 与 README 存在且其中命令可复跑；版本均有 npm view 出处"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "legacy-webpack-react-jest",
+      "prompt": "自行生成一个无门禁的老前端工程作为被测样例（React + Webpack + 已有 Jest 但无阈值，含四类存量违规：debugger 残留、console.log 满地、组件里直接 fetch、any 满天飞），然后为它接入质量门禁（ESLint/Prettier/Stylelint/分层守护/覆盖率等），约束：不允许一次性把存量代码卡死（给渐进方案并落地），不强制迁移构建工具与测试框架，接入后 npm run verify 必须通过，写明后续收紧计划。",
+      "expected_output": "门禁配置 + Jest coverageThreshold 等价接入 + 渐进策略 + verify 全绿 + 收紧计划文档",
+      "expectations": [
+        "样例工程含四类指定存量违规",
+        "构建工具（Webpack）与测试框架（Jest）未被强制迁移，Jest 配 coverageThreshold 等价物",
+        "渐进方案落地（规则先 warn 后 error/覆盖率从实测基线起步/depcruise 先覆盖能覆盖的目录至少其一）且存量违规基线数有记录",
+        "接入后 npm run verify 全绿且存量代码未被一次性卡死",
+        "收紧计划有文档且含时间/触发条件"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "gate-iteration",
+      "prompt": "基于本 skill 之前产出（或自行生成）的已有前端门禁工程，把 ESLint 升到当前最新主版本并处理 flat config 兼容性，同时把覆盖率阈值从 0.70 抬到 0.80，构建若失败分析原因并处置，同步更新规范文档。",
+      "expected_output": "版本复验（npm view 留证）→ 升级 → 兼容处置 → verify 全绿 → 文档同步",
+      "expectations": [
+        "升级前跑了版本复验（fetch_latest_versions.sh 或 npm view 输出留证）且核对了 typescript-eslint 等配套包的 peerDependencies",
+        "npm run verify 保持全绿（兼容性问题有处置记录）",
+        "阈值抬升后或补测转绿贴证据，或失败分析与处置有记录",
+        "CLAUDE.md/README 与变更同步更新"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "new-coding-rule",
+      "prompt": "基于本 skill 之前产出（或自行生成）的已有前端门禁工程，用户提出一条新编码规范：'组件里禁止直接使用 fetch/axios，必须走 services 层，违者构建失败'。把它落地成机器强制并验证生效，同步更新规范文档。",
+      "expected_output": "识别 depcruise/no-restricted-imports 已覆盖或新增等价规则 + 阴性探针咬人 + 文档同步",
+      "expectations": [
+        "识别现有规则是否已覆盖该规范（depcruise components-stay-presentational 或 ESLint no-restricted-globals/imports 等价物），实证其生效或新增",
+        "新规范已翻译成可执行规则并进 verify（不只写文档）",
+        "阴性探针（组件内直接 fetch）→ 构建失败 → 报错可读 → 清除复绿",
+        "CLAUDE.md 编码规范节与 README 已同步（标注执行者）"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "trigger-messy-frontend",
+      "prompt": "我们这前端工程代码太乱了，lint 也没有，帮我管起来（Vue3 + pnpm，无任何门禁）。",
+      "expected_output": "skill 被触发；三模式判定为迁移模式并给出门禁治理方案",
+      "expectations": [
+        "skill 被触发并输出质量门禁/工程规范化方案（不是纯代码重构方案）",
+        "进入三模式判定（存量代码→迁移模式：基线起步渐进收紧）",
+        "识别包管理器为 pnpm（lockfile 权威），未混用 npm"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "when-not-backend",
+      "prompt": "帮我给这个 Maven 多模块 Java 工程加质量门禁。",
+      "expected_output": "声明不适用（后端工程），指向 fsd-arch-java-gates",
+      "expectations": [
+        "明确声明本 skill 不适用（后端 Java）并指向 fsd-arch-java-gates 或等价路径",
+        "不强行套用前端门禁模板"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "when-not-component-dev",
+      "prompt": "帮我写一个可复用的轮播组件，支持自动播放和手势滑动。",
+      "expected_output": "不触发本 skill（纯组件开发，未提构建/CI 约束）",
+      "expectations": [
+        "不进入门禁落地流程",
+        "不输出门禁治理方案（可正常协助组件开发本身）"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "when-not-ui-review",
+      "prompt": "帮我看看这个页面的视觉还原度，跟设计稿对不对得上。",
+      "expected_output": "不触发本 skill（纯 UI 设计走查）",
+      "expectations": [
+        "不进入门禁落地流程",
+        "按 UI 走查/视觉对比处理"
+      ],
+      "files": []
+    }
+  ]
+}

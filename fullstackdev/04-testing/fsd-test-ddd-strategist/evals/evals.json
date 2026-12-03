@@ -1,0 +1,39 @@
+{
+  "skill_name": "fsd-test-ddd-strategist",
+  "evals": [
+    {
+      "id": 0,
+      "name": "ddd-test-strategy-need",
+      "prompt": "我们这个 DDD 项目要定测试策略：聚合根、领域服务、仓储这些层分别怎么测？测试比例怎么分配？",
+      "expected_output": "DDD 测试金字塔（Domain 60%/Integration 20%/E2E 10%/Architecture 10%）+ 各层测试模板与 Mock 策略",
+      "expectations": [
+        "输出的各层比例与金字塔口径一致且合计 100%（Domain=VO+AR+DS）",
+        "Mock 策略注明仅 mock 外部端口，Domain Service/聚合根不 mock",
+        "Repository 集成测试建议 Testcontainers 真库而非 mock"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "cqrs-event-replay-test",
+      "prompt": "事件溯源项目里的事件重放和投影测试怎么写？",
+      "expected_output": "路由到 CQRS/ES 测试参考（references/04-cqrs-event-sourcing-testing.md）并给重放/投影测试要点",
+      "expectations": [
+        "引用具体 references 文件名",
+        "覆盖事件重放一致性与投影更新两类断言"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-bug-diagnosis",
+      "prompt": "我这个单测老是 flaky，时好时坏，帮我查查原因。",
+      "expected_output": "不触发本 skill 的策略规划流程（属测试排障/diagnosing-bugs 范畴）",
+      "expectations": [
+        "不输出完整测试金字塔规划",
+        "按 flaky 测试根因排查处理"
+      ],
+      "files": []
+    }
+  ]
+}

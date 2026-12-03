@@ -1,0 +1,40 @@
+{
+  "skill_name": "fsd-frontend-vue",
+  "evals": [
+    {
+      "id": 0,
+      "name": "watch-vs-watch-effect",
+      "prompt": "回答一下 Vue 3 里 watch 和 watchEffect 的区别，顺便说下 watch 的 flush 选项都有哪些取值。",
+      "expected_output": "对照 api/ 文件核对签名后给出 watch/watchEffect 对比（惰性与立即执行、新旧值、清理副作用）与 flush 选项（pre/post/sync）",
+      "expectations": [
+        "回答基于 api/reactivity-core/watch.md 等 skill 内文件核对的签名，而非凭记忆臆断",
+        "覆盖 watch 的惰性/新旧值与 watchEffect 的立即执行/自动追踪差异",
+        "列出 flush 选项取值（pre/post/sync）及其时机"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "define-props-type-usage",
+      "prompt": "我在写一个 Vue 3 组件，想用 TS 的方式声明 props 并给默认值，defineProps 的类型声明该怎么写？",
+      "expected_output": "对照 api/component/defineProps.md（及 api/sfc-script-setup.md）给出 withDefaults/解构默认值等签名级写法",
+      "expectations": [
+        "给出基于 skill 内 api 文件核对的 defineProps 类型式签名（泛型参数、withDefaults 或解构默认值）",
+        "示例代码是可运行的 <script setup lang=\"ts\"> 片段",
+        "不虚构不存在的 API"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-business-component",
+      "prompt": "帮我写一个用户管理的业务组件，要列表、分页、新增弹窗。",
+      "expected_output": "不触发文档检索流程，直接协助写组件（可按 templates/project-structure.md 组织目录）",
+      "expectations": [
+        "不进入 guide/API 文档逐页检索流程",
+        "直接产出组件代码或骨架，可引用 templates/project-structure.md 组织目录"
+      ],
+      "files": []
+    }
+  ]
+}

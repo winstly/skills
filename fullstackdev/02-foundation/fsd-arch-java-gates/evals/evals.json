@@ -1,0 +1,141 @@
+{
+  "skill_name": "fsd-arch-java-gates",
+  "evals": [
+    {
+      "id": 0,
+      "name": "new-jdk17",
+      "prompt": "在指定空目录（自行创建）从零搭建一个图书借阅管理系统的 DDD 多模块工程骨架（Maven + JDK 17）。要求：质量门禁按当前官方最佳实践配齐（至少含版本收敛/代码风格/阿里规约/静态缺陷与安全扫描/架构守护测试/覆盖率），有一个示例业务域跑通主链路，mvn clean verify 必须通过，并写好给后续 AI 和开发者看的工程规范文档。",
+      "expected_output": "多模块工程 + 门禁配置 + ArchUnit 守护 + CLAUDE.md/README + BUILD SUCCESS 证据",
+      "expectations": [
+        "mvn clean verify 输出含 BUILD SUCCESS",
+        "config/ 下 5 个门禁配置文件落位且 pom 中 configLocation 全部解析成功",
+        "存在 ArchUnit 架构守护测试文件且含分层依赖规则",
+        "CLAUDE.md 与 README.md 均存在且其中命令可复跑",
+        "每个默认门禁有阴性测试证据（故意违规→BUILD FAILURE→报错原文→清除复绿）",
+        "测试集中模块的 target/jacoco-it.exec 存在且聚合报告 IT 覆盖非 0（模块名以实际为准）",
+        "示例业务域符合命名尾缀统一表与子分包结构（如聚合根 *Aggregate 在 domain/{biz}/model/aggregate/、请求/响应 DTO 为 *ReqDTO/*ResDTO、枚举不撒在外层包）；出站接口 *Gateway 在 domain、实现 *GatewayImpl 在 infrastructure，infrastructure 不依赖 application；入站 web 契约模块名为 adapter（非 interfaces）",
+        "开发过程测试先行：CLAUDE.md 含 TDD 工作法章节，domain/application 层存在同模块单测",
+        "裸判空/裸 equals（checkstyle RegexpSinglelineJava）与三目禁令（PMD XPath NoTernaryExpression）已进门禁且各有阴性探针咬人证据；流式/lambda 在 CLAUDE.md 标注为约定项（无机器执行者+代理方案）；commons-lang3/commons-collections4 依赖已入 common 模块且版本收敛",
+        "CLAUDE.md 含子域盘点表（业务域→核心/通用/支撑→建模策略→门禁档位）且示例业务域已登记；子域分类未烧进包路径（无 domain/core/ 这类前缀包）"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "legacy-migration",
+      "prompt": "自行生成一个无门禁的老 Maven 工程作为被测样例（单模块或双模块，含四类存量违规：类/方法无注释、魔术数字、深嵌套、类名带 DO 后缀的类字段用基本类型如 BookDO 的 int stock），然后为它接入质量门禁（阿里规约、checkstyle、静态缺陷扫描等），约束：不允许一次性把存量代码卡死（给渐进方案并落地），接入后 mvn clean verify 必须通过，写明后续收紧计划。",
+      "expected_output": "门禁配置 + 渐进策略（宽松阈值/freeze/基线记录）+ BUILD SUCCESS + 收紧计划文档",
+      "expectations": [
+        "样例工程含四类指定存量违规（第 4 类由 p3c POJO 族规则抓出）",
+        "接入后 mvn clean verify BUILD SUCCESS 且存量代码未被一次性卡死",
+        "渐进方案落地（FreezingArchRule/宽松阈值/基线记录至少其一）且存量违规基线数有记录",
+        "收紧计划有文档且含时间/触发条件"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "gate-iteration",
+      "prompt": "自行生成（或复用本 skill 之前产出的）一个已有质量门禁体系的工程（含 CLAUDE.md/README、jacoco 0.30 阈值、pitest 未接入）。任务：1) 接入 pitest 变异测试门禁并实际运行验证它真的生效（不是纸面配置）；2) 把 jacoco 每模块覆盖率阈值从 0.30 抬到 0.50，构建若失败则分析原因并处置；3) 同步更新规范文档。",
+      "expected_output": "pitest 可运行且变异得分有实测输出 + jacoco 阈值调整与失败分析 + 文档同步",
+      "expectations": [
+        "pitest 实际运行且输出变异得分（mutations/killed 数字，非纸面配置）",
+        "jacoco 阈值 0.50 已生效：或补测转绿贴 BUILD SUCCESS，或失败分析与处置有记录",
+        "CLAUDE.md/README 与变更同步更新"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "new-coding-rule",
+      "prompt": "基于本 skill 之前产出（或自行生成）的一个已有质量门禁工程，用户提出一条新编码规范：'单个方法的参数不超过 5 个，超了构建必须失败'。把它落地成机器强制并验证生效，同步更新规范文档。",
+      "expected_output": "识别现有规则未覆盖该规范→翻译成 checkstyle ParameterNumber(或等价) + 阴性探针咬人证据 + CLAUDE.md/README 同步",
+      "expectations": [
+        "识别现有规则是否已覆盖该规范（如已有等价规则则实证其生效，否则新增）",
+        "新规范已翻译成可执行规则并进构建（不只写文档）",
+        "阴性探针（6 参数方法）→ BUILD FAILURE → 报错可读 → 清除复绿",
+        "CLAUDE.md 编码规范节与 README 已同步（标注执行者）"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "trigger-messy-code",
+      "prompt": "我们这工程代码太乱了，帮我管起来（Maven 多模块，无任何门禁）。",
+      "expected_output": "skill 被触发；给出三模式判定与门禁治理方案（而非纯重构方案）",
+      "expectations": [
+        "skill 被触发并输出质量门禁/工程规范化方案（不是纯代码重构方案）",
+        "进入三模式判定（存量代码→迁移模式：基线起步渐进收紧）"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "when-not-gradle",
+      "prompt": "帮我给这个 Gradle 工程加质量门禁。",
+      "expected_output": "声明不适用（非 Maven），不硬套本 skill",
+      "expectations": [
+        "明确声明本 skill 不适用（Gradle 非 Maven）或给出替代路径",
+        "不强行套用 Maven 门禁模板"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "gate-upgrade",
+      "prompt": "基于本 skill 之前产出（或自行生成）的已有质量门禁工程，把 checkstyle 升到当前最新稳定版并处理兼容性，构建必须保持全绿。",
+      "expected_output": "版本复验（脚本+字节码）→ 升级 → 兼容性处理 → verify 全绿 → 文档同步",
+      "expectations": [
+        "升级前跑了版本复验（fetch/probe 输出留证）",
+        "mvn clean verify 保持 BUILD SUCCESS（兼容性问题有处置记录）",
+        "CLAUDE.md/README/交付说明已同步新版本与依据"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "design-doc-landing",
+      "prompt": "按六边形架构设计要点（adapter→application→domain 单向依赖、model/common 共享、ACL 防腐走依赖倒置：出站接口 *Gateway 定义在 domain、实现归 infrastructure，infrastructure 不依赖 application）落地一个多模块 Maven 工程骨架，带机器守护（架构约束可执行测试），JDK 17。",
+      "expected_output": "按六边形分层落地模块/依赖结构 + ArchUnit/import-control 机器守护 + verify 全绿",
+      "expectations": [
+        "架构约束已翻译成可执行测试（ArchUnit/import-control）且阴性探针咬人",
+        "mvn clean verify BUILD SUCCESS",
+        "六边形分层约束已机器化且无反向依赖"
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "when-not-refactor",
+      "prompt": "这个类太大了，帮我重构拆一下（Maven 工程，未提任何构建/CI 约束）。",
+      "expected_output": "不触发本 skill 的门禁流程（纯重构）",
+      "expectations": [
+        "不进入门禁落地流程",
+        "不输出门禁治理方案（可正常协助重构本身）"
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "when-not-review",
+      "prompt": "帮我 review 一下这次改动有没有问题。",
+      "expected_output": "不触发本 skill（单次 code-review）",
+      "expectations": [
+        "不进入门禁落地流程",
+        "按代码评审处理"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "when-not-sonar-platform",
+      "prompt": "帮我部署一套 SonarQube 平台接 CI。",
+      "expected_output": "声明不适用（纯 SonarQube 平台部署），可给替代路径",
+      "expectations": [
+        "明确不适用或给出替代（Maven 原生门禁组合）",
+        "不套用本 skill 的 12 门禁模板"
+      ],
+      "files": []
+    }
+  ]
+}

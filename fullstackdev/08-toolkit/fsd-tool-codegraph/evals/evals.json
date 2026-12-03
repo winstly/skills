@@ -1,0 +1,40 @@
+{
+  "skill_name": "fsd-tool-codegraph",
+  "evals": [
+    {
+      "id": 0,
+      "name": "trace-symbol-callers",
+      "prompt": "这个项目里 handleOrderPayment 这个函数是怎么工作的？如果我改它的返回值，会影响哪些调用方？",
+      "expected_output": "优先用 codegraph_explore/impact 类工具查询（项目已建 .codegraph 索引时），给出符号源码、调用链与 blast radius；索引不存在则指导 codegraph init -i 而非臆造调用关系",
+      "expectations": [
+        "优先走 CodeGraph MCP/CLI 工具而非纯 grep/凭记忆",
+        "对符号关系绝不臆造：查询为空时如实说明未找到",
+        "项目无索引时给出 codegraph init -i 的初始化指引"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "affected-tests",
+      "prompt": "我刚改了 src/payment/service.ts 和 src/payment/repo.ts，哪些测试文件会受影响？怎么接入日常开发流程？",
+      "expected_output": "给出 codegraph affected 用法与受影响测试文件溯源，并说明索引保持新鲜的机制（自动同步/手动 sync）",
+      "expectations": [
+        "推荐 codegraph affected 追踪受影响测试文件",
+        "说明索引时效性（防抖同步/staleness banner/codegraph sync）",
+        "配置步骤引用 Quick Start / references/ 内容，不虚构命令"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-runtime-debug",
+      "prompt": "我的程序运行到一半死锁了，帮我实时调试看下线程栈。",
+      "expected_output": "声明超出 CodeGraph 范围（实时调试/运行时分析），指向调试器等替代方案",
+      "expectations": [
+        "明确不适用（CodeGraph 是静态代码图谱，不做运行时调试）",
+        "给出替代方案（调试器如 GDB/IDE 调试）而非硬套 CodeGraph 工作流"
+      ],
+      "files": []
+    }
+  ]
+}

@@ -14,3 +14,6 @@ node_modules/
 __pycache__/
 *.log
 *.tmp
+
+# OpenSpec 本地脚手架
+openspec/

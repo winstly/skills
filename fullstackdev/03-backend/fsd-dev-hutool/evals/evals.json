@@ -1,0 +1,40 @@
+{
+  "skill_name": "fsd-dev-hutool",
+  "evals": [
+    {
+      "id": 0,
+      "name": "chinese-idcard-validation",
+      "prompt": "Java 项目里要校验用户填的身份证号（含校验位），还要从身份证号里提取年龄、性别、省份，别让我手写正则。",
+      "expected_output": "使用 Hutool IdcardUtil.isValidCard 校验（含校验位算法），并用 getAgeByIdCard/getGenderByIdCard/getProvinceByIdCard 提取信息，而非手写正则",
+      "expectations": [
+        "使用 IdcardUtil.isValidCard 做含校验位的完整校验",
+        "使用 IdcardUtil.getAgeByIdCard/getGenderByIdCard/getProvinceByIdCard 提取信息",
+        "不手写身份证校验正则"
+      ],
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "blank-check-and-http",
+      "prompt": "StrUtil.isEmpty(\"  \") 返回什么？表单校验想拦截空白输入该怎么写？另外我要调一个第三方 GET 接口拿 JSON，简单场景不想引 OkHttp。",
+      "expected_output": "指出 isEmpty(\"  \") 返回 false（不识别空白），表单校验应用 StrUtil.isBlank；HTTP 简单场景用 HttpUtil.get 一行搞定，高并发才上 OkHttp",
+      "expectations": [
+        "明确回答 StrUtil.isEmpty(\"  \") 返回 false",
+        "表单校验推荐 StrUtil.isBlank（空白字符也判空）",
+        "简单 HTTP 场景给出 HttpUtil.get 一行调用，并说明高并发用 OkHttp 的边界"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "when-not-high-throughput-json",
+      "prompt": "我们 Spring Boot 生产 API 的 JSON 序列化要换 Hutool 的 JSONUtil 吗？QPS 很高，对性能敏感。",
+      "expected_output": "识别这是高性能 JSON 场景，超出 Hutool 范围，建议保持 Jackson（Spring Boot 默认）或 Fastjson2，而不是切换 JSONUtil",
+      "expectations": [
+        "识别高吞吐 JSON 不属于 Hutool 强项（JSONUtil 仅轻量场景）",
+        "建议保留 Jackson/Fastjson2 而非切换到 JSONUtil"
+      ],
+      "files": []
+    }
+  ]
+}
